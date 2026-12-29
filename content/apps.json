@@ -359,7 +359,7 @@
         "手順をチェックし、タイマーで調理"
       ],
       "note": "夕飯候補は端末内のレシピから選びます。生成AIが新しい料理を自動生成する機能ではありません。外部AIのレシピは、アプリのプロンプトでJSON形式にして取り込みます。タイマー開始前に通知の無効を確認しますが、アラームは権限・音量・端末設定に左右されます。",
-      "storeName": "キッチンノート｜AIレシピ保存・料理タイマー"
+      "storeName": "キッチンノート｜食材から献立"
     },
     "en": {
       "name": "Kitchen Notes",
@@ -385,7 +385,7 @@
         "Follow the steps and start a timer"
       ],
       "note": "Dinner suggestions use saved recipe data. AI recipe creation happens in an external service; import its recipe JSON using the app’s prompt. Timer alerts depend on Android permissions, volume and device settings.",
-      "storeName": "Kitchen Notes: AI Recipe Saver"
+      "storeName": "Kitchen Notes: Meal Planner"
     },
     "language": "ja-en"
   },

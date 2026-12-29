@@ -5,8 +5,22 @@ const apps=JSON.parse(await fs.readFile(root+'content/apps.json','utf8'));
 const social=JSON.parse(await fs.readFile(root+'content/social.json','utf8'));
 const media=JSON.parse(await fs.readFile(root+'content/media.json','utf8'));
 const origin='https://springport.github.io';
+const privacy=JSON.parse(await fs.readFile(root+'content/privacy/index.json','utf8'));
+const privacyPath=(lang,slug)=>base(lang)+'apps/'+slug+'/privacy/';
+// Fail before writing any generated files when preparing a publication.
+for(const [slug,p] of Object.entries(privacy)){
+ const date=p.effectiveDate;
+ if(!apps.some(a=>a.slug===slug))throw new Error('Unknown privacy slug: '+slug);
+ if(date!==null&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date))throw new Error('Invalid effective date: '+slug);
+ if(process.argv.includes('--publish')&&!date)throw new Error('Publication date required: '+slug);
+}
+
 const policyRoot='https://sites.google.com/view/springportprivacycenter/%E3%83%9B%E3%83%BC%E3%83%A0/apps/';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inline=text=>esc(text).replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(_,label,url)=>`<a href="${url}" rel="noopener">${label}</a>`);
+const legacyPolicy=(a,lang)=>`<a href="${policyRoot}${a.policy}" rel="noopener">${t(lang,'従来のプライバシーポリシー','Previous privacy policy')} ↗</a>`;
+const existingPolicy=(a,lang)=>['night-aquarium','hoshishirube'].includes(a.slug)?origin+'/apps/'+a.slug+'/privacy/'+(a.slug==='night-aquarium'&&lang==='en'?'#english':''):policyRoot+a.policy;
+const policyLink=(a,lang)=>privacy[a.slug]?`<a data-internal href="${privacyPath(lang,a.slug)}">${t(lang,'このアプリのプライバシーポリシー','Privacy policy')}</a> · ${legacyPolicy(a,lang)}`:`<a href="${existingPolicy(a,lang)}" rel="noopener">${t(lang,'このアプリのプライバシーポリシー','Privacy policy')} ↗</a>`;
 const t=(lang,ja,en)=>lang==='ja'?ja:en;
 const base=lang=>lang==='ja'?'/':'/en/';
 const pathFor=(lang,slug)=>base(lang)+(slug?`apps/${slug}/`:'');
@@ -125,17 +139,36 @@ async function detail(a,lang){
 <div class="howto"><div><p class="eyebrow">GET STARTED</p><h2>${t(lang,'まずは、ここから。','A few steps to get started.')}</h2><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="notice">${esc(c.note)}</p></div><div><h3>${t(lang,'気になったら、スマホで。','Ready to try it?')}</h3><p class="card-copy">${t(lang,'Google Playで最新の紹介や対応端末を確認し、そのままインストールへ進めます。','See the latest listing and check compatibility with your Android device, then install from Google Play.')}</p>${cta(a,lang,'howto')}</div></div>
 <section class="screenshots" id="screenshots" aria-labelledby="screenshots-title"><p class="eyebrow">TAKE A CLOSER LOOK</p><h2 id="screenshots-title">${t(lang,'アプリの画面を見る','Take a closer look')}</h2><p class="notice">${imageCaption}</p><div class="screenshot-grid">${gallery}</div></section>
 <div class="download-panel"><div><h2>${t(lang,`${esc(c.name)}を、あなたのスマホに。`,`Make room for ${esc(c.name)}.`)}</h2><p class="micro">${t(lang,'Google Play掲載名：','Listed on Google Play as: ')}${esc(c.storeName)}</p></div>${cta(a,lang,'bottom')}</div>
-<div class="detail-meta"><a href="${policyRoot}${a.policy}" rel="noopener">${t(lang,'このアプリのプライバシーポリシー','Privacy policy')} ↗</a><a data-internal href="${base(lang)}support/">${t(lang,'お問い合わせ','Contact support')}</a><p>${t(lang,'対応端末や提供内容の詳細は、Google Playの最新情報をご確認ください。','For current availability, features and compatibility, check Google Play.')}</p></div>
+<div class="detail-meta">${policyLink(a,lang)}<a data-internal href="${base(lang)}support/">${t(lang,'お問い合わせ','Contact support')}</a><p>${t(lang,'対応端末や提供内容の詳細は、Google Playの最新情報をご確認ください。','For current availability, features and compatibility, check Google Play.')}</p></div>
 <section class="related"><p class="eyebrow">ALSO BY SPRINGPORT</p><h2>${t(lang,'こちらも、のぞいてみませんか。','Something else to explore')}</h2><div class="app-grid">${a.related.map(slug=>card(apps.find(x=>x.slug===slug),lang,'related')).join('')}</div></section></section></main>`+footer(lang));
 }
 async function support(lang){
  const path=base(lang)+'support/',title=t(lang,'サポート・プライバシー｜SpringPort','Support & privacy | SpringPort'),description=t(lang,'SpringPortのAndroidアプリに関するお問い合わせと、各アプリのプライバシーポリシー。','Contact SpringPort for help with our Android apps and find each app’s privacy policy.');
- await write(path,head({lang,path,title,description})+header(lang,path)+`<main id="main" class="support wrap"><p class="eyebrow">SUPPORT</p><h1>${t(lang,'サポート・お問い合わせ','How can we help?')}</h1><p class="hero-description">${t(lang,'不具合のご連絡、ご質問、ご意見はこちらへ。','Questions, feedback or something not working? Get in touch by email.')}</p><a class="button primary" href="mailto:springport_yh@outlook.jp">${t(lang,'メールで問い合わせる','Email SpringPort')} ↗</a><p><a href="mailto:springport_yh@outlook.jp">springport_yh@outlook.jp</a></p><p class="support-hint">${t(lang,'アプリ名・アプリのバージョン・端末名・Androidのバージョン・発生した状況を添えてください。パスワードなどの認証情報は送らないでください。','Please include the app name and version, your device, Android version, and what happened. Do not send passwords or other sign-in information.')}</p><h2>${t(lang,'アプリごとのプライバシーポリシー','App privacy policies')}</h2>${lang==='en'?'<p class="notice">These policies open on our external privacy site. The page language may vary.</p>':''}<ul class="policy-list">${apps.map(a=>`<li><a href="${policyRoot}${a.policy}" rel="noopener">${esc(a[lang].name)} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul>
+ await write(path,head({lang,path,title,description})+header(lang,path)+`<main id="main" class="support wrap"><p class="eyebrow">SUPPORT</p><h1>${t(lang,'サポート・お問い合わせ','How can we help?')}</h1><p class="hero-description">${t(lang,'不具合のご連絡、ご質問、ご意見はこちらへ。','Questions, feedback or something not working? Get in touch by email.')}</p><a class="button primary" href="mailto:springport_yh@outlook.jp">${t(lang,'メールで問い合わせる','Email SpringPort')} ↗</a><p><a href="mailto:springport_yh@outlook.jp">springport_yh@outlook.jp</a></p><p class="support-hint">${t(lang,'アプリ名・アプリのバージョン・端末名・Androidのバージョン・発生した状況を添えてください。パスワードなどの認証情報は送らないでください。','Please include the app name and version, your device, Android version, and what happened. Do not send passwords or other sign-in information.')}</p><h2>${t(lang,'アプリごとのプライバシーポリシー','App privacy policies')}</h2>${lang==='en'?'<p class="notice">Individual app policies are available below. Previous policies and some apps link to our external privacy site.</p>':''}<ul class="policy-list">${apps.map(a=>`<li>${privacy[a.slug]?`<a data-internal href="${privacyPath(lang,a.slug)}">${esc(a[lang].name)}</a> · ${legacyPolicy(a,lang)}`:`<a href="${policyRoot}${a.policy}" rel="noopener">${esc(a[lang].name)} <span aria-hidden="true">↗</span></a>`}</li>`).join('')}</ul>
 <h2>${t(lang,'アプリの言語について','About app languages')}</h2><p>${t(lang,'このサイトは日本語・英語でご覧いただけます。アプリ本体の対応言語は各紹介ページに記載しています。Google Playの表示言語と、アプリ内の言語は別の設定です。','This website is available in Japanese and English. App languages are listed on each detail page. The language of a Google Play listing does not determine the language inside an app.')}</p>
 <h2>${t(lang,'このサイトについて','About this website')}</h2><p>${t(lang,'SpringPortの公式アプリ紹介サイトです。独自のアクセス解析タグ、広告タグ、お問い合わせフォームは設置していません。Google Playや外部サイトへの移動後は、移動先の方針が適用されます。','This is SpringPort’s official app website. It has no analytics tags, advertising tags or contact forms. When you follow a link to Google Play or another site, that site’s policies apply.')}</p><p>${t(lang,'Google Playへのリンクには、SNSなどの流入元を識別するキャンペーン情報を付けています。対応する流入元とキャンペーン情報のみを、同じタブでの閲覧中に引き継ぐためsessionStorageへ保存します。保存を利用できない場合もURLで可能な範囲で引き継ぎます。サイトから解析サーバーへの送信は行いません。','Links to Google Play carry campaign tags to distinguish sources such as social profiles. Supported source and campaign identifiers are kept in sessionStorage for navigation within the same tab. If storage is unavailable, links carry the tags where possible. This website sends no analytics events to a server.')}</p><p>Google Play ${t(lang,'はGoogle LLCの商標です。','is a trademark of Google LLC.')}</p></main>`+footer(lang));
 }
-for(const lang of ['ja','en']){await home(lang);await support(lang);for(const a of apps)await detail(a,lang);}
-const paths=['/','/support/',...apps.map(a=>`/apps/${a.slug}/`)];
+async function privacyPage(a,lang){
+ const date=privacy[a.slug].effectiveDate;
+ const path=privacyPath(lang,a.slug),raw=await fs.readFile(root+`content/privacy/${a.slug}.${lang}.md`,'utf8');
+ const [first,...rest]=raw.trim().split('\n'),title=first.replace(/^# /,'');
+ const content=rest.join('\n').trim().split(/\n\n+/).flatMap(block=>block.split('\n').map(line=>{
+  if(line.startsWith('### '))return '<h3>'+inline(line.slice(4))+'</h3>';
+  if(line.startsWith('## '))return '<h2>'+inline(line.slice(3))+'</h2>';
+  const email='springport_yh@outlook.jp';
+  return '<p>'+inline(line).replace(email,`<a href="mailto:${email}">${email}</a>`)+'</p>';
+ })).join('\n');
+ const description=t(lang,`${a.ja.name}のAndroidアプリで扱う情報、広告、データの保存・削除について説明します。`,`Privacy policy for ${a.en.name} on Android, including advertising, data retention and deletion.`);
+ await write(path,head({lang,path,title:title+' | SpringPort',description,share:a.slug,noindex:!date})+header(lang,path)+
+ `<main id="main" class="support wrap"><p class="eyebrow">PRIVACY POLICY</p><h1>${esc(title)}</h1>
+ ${date?`<p class="notice">${t(lang,'適用日','Effective date')}: <time datetime="${date}">${date}</time></p>`:`<p class="notice">${t(lang,'未公開の確認用案。適用日は正式公開時に設定します。','Unpublished preview. An effective date will be set upon publication.')}</p>`}
+ <p class="micro">${t(lang,'提供者：SpringPort / Android アプリ','Developer: SpringPort / Android app')}: ${esc(a.id)}</p>
+ ${content}
+ <p><a data-internal href="${pathFor(lang,a.slug)}">${t(lang,'アプリ紹介へ戻る','Back to the app')}</a> · <a data-internal href="${base(lang)}support/">${t(lang,'サポート','Support')}</a></p>
+ <p>${legacyPolicy(a,lang)}</p></main>`+footer(lang));
+}
+for(const lang of ['ja','en']){await home(lang);await support(lang);for(const a of apps){await detail(a,lang);if(privacy[a.slug])await privacyPage(a,lang);}}
+const paths=['/','/support/',...apps.map(a=>`/apps/${a.slug}/`),...Object.entries(privacy).filter(([slug,p])=>p.effectiveDate).map(([slug])=>privacyPath('ja',slug))];
 await fs.writeFile(root+'sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${paths.flatMap(path=>[path,'/en'+path].map(p=>`  <url><loc>${origin}${p}</loc><xhtml:link rel="alternate" hreflang="ja" href="${origin}${path}"/><xhtml:link rel="alternate" hreflang="en" href="${origin}/en${path}"/><xhtml:link rel="alternate" hreflang="x-default" href="${origin}${path}"/></url>`)).join('\n')}\n</urlset>\n`);
 await write('/404.html',head({lang:'ja',path:'/404.html',title:'ページが見つかりません / Page not found | SpringPort',description:'SpringPortのアプリ一覧へ / Explore SpringPort apps.',alternate:false,noindex:true})+`<body><main id="main" class="support wrap"><a data-internal class="wordmark" href="/">SpringPort.</a><p class="eyebrow">404</p><h1>ページが見つかりませんでした。</h1><p lang="en">This page could not be found. Explore our apps from the home page.</p><p><a data-internal class="button primary" href="/">日本語のトップへ →</a></p><p><a data-internal class="button secondary" href="/en/" lang="en">Explore apps in English →</a></p></main></body></html>`);
-console.log('Built 18 localized pages, bilingual 404 and sitemap.');
+console.log('Built 18 localized pages, 10 privacy pages, bilingual 404 and sitemap.');

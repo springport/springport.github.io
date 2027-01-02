@@ -86,3 +86,57 @@ test('five app privacy pages retain bilingual policy links, contact, package and
   }
  }
 });
+
+test('growth: all current 14 localized official store names appear in titles, metadata and visible detail identity',()=>{
+ const latest={
+ 'night-aquarium':['おみくじ・今日の運勢｜癒やしのナイトアクアリウム','Omikuji: Fortune Aquarium'],
+ bubble:['Bubble Fever 60｜60秒バブル割りゲーム','Bubble Fever 60: Color Pop'],
+ 'mamonya-merge':['まもにゃ｜ひっぱり合体パズル','Mamonya Merge: Slingshot Cats'],
+ 'mamonya-lantern':['まもにゃの探し物｜不思議な提灯','Mamonya: Lantern Seek & Find'],
+ koedeka:['コエデカ！声量バトル｜大声パーティーゲーム','KOEDEKA! Voice Party Game'],
+ 'kitchen-notes':['キッチンノート｜食材から献立','Kitchen Notes: Meal Planner'],
+ hoshishirube:['今日の運勢・星座占い｜星しるべ','Daily Horoscope: Love Arcana'],
+ };
+ for(const a of apps)for(const [i,lang]of ['ja','en'].entries()){
+   const html=fs.readFileSync(root+(lang==='en'?'en/':'')+'apps/'+a.slug+'/index.html','utf8');
+   const expected=latest[a.slug][i];assert.equal(a[lang].storeName,expected);
+   const title=decode(html.match(/<title>(.*?)<\/title>/)[1]);
+   assert.equal(title,expected+' | SpringPort');
+   assert.equal(decode(html.match(/<p class="app-name">(.*?)<\/p>/)[1]),expected);
+   for(const tag of html.matchAll(/<meta (?:property|name)="(?:og:title|twitter:title|og:image:alt|twitter:image:alt)"[^>]*>/g))assert.equal(attrs(tag[0]).content,title);
+   const data=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);assert.equal(data['@graph'][0].name,expected);
+   assert.equal(new URL(data['@graph'][0].downloadUrl).searchParams.get('id'),a.id);
+ }
+});
+test('growth: compact home retains all seven app cards and direct links; real gallery precedes feature text on detail pages',()=>{
+ for(const lang of ['ja','en']){
+   const pre=lang==='en'?'en/':'',html=fs.readFileSync(root+pre+'index.html','utf8');
+   assert.equal((html.match(/<article class="app-card"/g)||[]).length,7);
+   assert.equal((html.match(/data-store data-app=/g)||[]).length,7);
+   assert.ok(!html.includes('class="spotlight wrap"'));
+   for(const a of apps){
+     const detail=fs.readFileSync(root+pre+'apps/'+a.slug+'/index.html','utf8');
+     assert.equal((detail.match(/id="screenshots"/g)||[]).length,1);
+     assert.ok(detail.indexOf('id="screenshots"')<detail.indexOf('WHAT YOU CAN DO'));
+     assert.ok(detail.indexOf('data-place="detail"')<detail.indexOf('id="screenshots"'));
+     assert.equal((detail.match(/class="screenshot-grid"/g)||[]).length,1);
+     assert.ok(detail.includes('/assets/'+a.slug+'-'+lang+'-shot-1.webp'));
+     assert.ok(detail.includes('/assets/'+a.slug+'-'+lang+'-shot-2.webp'));
+   }
+ }
+});
+
+test('growth: bilingual homepage ItemList names and URLs match exactly the seven published listings; no unverified app additions',()=>{
+ for(const lang of ['ja','en']){
+  const prefix=lang==='en'?'en/':'', html=fs.readFileSync(root+prefix+'index.html','utf8');
+  const data=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  const list=data['@graph'].find(x=>x['@type']==='ItemList');
+  assert.equal(list.numberOfItems,7);
+  assert.deepEqual(list.itemListElement.map(x=>[x.name,x.url]),apps.map(a=>[a[lang].storeName,origin+'/'+prefix+'apps/'+a.slug+'/']));
+  for(const a of apps){
+   const detail=fs.readFileSync(root+prefix+'apps/'+a.slug+'/index.html','utf8');
+   const gallery=detail.slice(detail.indexOf('id="screenshots"'),detail.indexOf('WHAT YOU CAN DO'));
+   for(const tag of gallery.matchAll(/<img\b[^>]*>/g))assert.ok(attrs(tag[0]).alt.includes(a[lang].storeName));
+  }
+ }
+});

@@ -141,7 +141,7 @@
       "bubble"
     ],
     "ja": {
-      "name": "まもにゃ：ひっぱり合体マージパズル",
+      "name": "まもにゃ｜ひっぱり合体パズル",
       "line": "ねらって、飛ばして、くっつける。",
       "description": "小さな守り神ねこをひっぱって発射。同じ仲間に当てて、ひとまわり大きな姿へ。狙った一投から合体が続く楽しさを味わえます。",
       "features": [
@@ -164,7 +164,7 @@
         "合体させて次の進化へ"
       ],
       "note": "紹介画像はGoogle Playに掲載しているプロモーション用画像です。",
-      "storeName": "まもにゃ：ひっぱり合体マージパズル"
+      "storeName": "まもにゃ｜ひっぱり合体パズル"
     },
     "en": {
       "name": "Mamonya Merge",
@@ -190,7 +190,7 @@
         "Merge, evolve and keep the board in play"
       ],
       "note": "Game text: Japanese. Mamonya are fictional guardian cats; the character on their foreheads means “protect.”",
-      "storeName": "Mamonya Merge: Cat Merge Drop"
+      "storeName": "Mamonya Merge: Slingshot Cats"
     },
     "language": "ja-published"
   },
@@ -206,7 +206,7 @@
       "night-aquarium"
     ],
     "ja": {
-      "name": "まもにゃと不思議な提灯",
+      "name": "まもにゃの探し物｜不思議な提灯",
       "line": "その光の先に、まもにゃがいる。",
       "description": "頼りになるのは、手元の提灯の灯り。夜の神社を移動・ズームしながら、暗がりに隠れた守り神ねこ「まもにゃ」を見つけましょう。",
       "features": [
@@ -229,7 +229,7 @@
         "まもにゃを見つけてタップ"
       ],
       "note": "願いの成就はゲーム内の演出です。現実の結果を保証するものではありません。",
-      "storeName": "探し物ゲーム まもにゃと不思議な提灯"
+      "storeName": "まもにゃの探し物｜不思議な提灯"
     },
     "en": {
       "name": "Mamonya: Lantern Seek & Find",
@@ -424,7 +424,7 @@
         "結果のメッセージを読む"
       ],
       "note": "占いや診断は娯楽を目的としています。的中や、重要な判断の結果を保証するものではありません。",
-      "storeName": "星しるべ｜相性占い・星座占い・恋愛診断"
+      "storeName": "今日の運勢・星座占い｜星しるべ"
     },
     "en": {
       "name": "Love Arcana",
@@ -450,7 +450,7 @@
         "Read your message at your own pace"
       ],
       "note": "Readings and quizzes are for entertainment. They do not guarantee future events or relationship outcomes.",
-      "storeName": "Love Arcana: Love Test, Zodiac"
+      "storeName": "Daily Horoscope: Love Arcana"
     },
     "language": "ja-en"
   }

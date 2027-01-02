@@ -19,7 +19,7 @@ node scripts/serve.mjs
 
 プレビュー: http://127.0.0.1:4173/
 
-本文は`content/apps.json`、SNSリンクは`content/social.json`、出典・画像サイズは`content/media.json`で管理します。`scripts/build.mjs`で日英18ページ・404・sitemapを生成し、生成物もコミットします。GitHub Pages側でビルドや外部サービスの設定は不要です。
+本文は`content/apps.json`、SNSリンクは`content/social.json`、出典・画像サイズは`content/media.json`で管理します。`scripts/build.mjs`で日英18ページ・日英プライバシーポリシー10ページ・404・sitemapを生成し、生成物もコミットします。GitHub Pages側でビルドや外部サービスの設定は不要です。
 
 `assets/site.css`と`assets/site.js`は共通です。日英の対応ページへ切り替えても、許可した流入元とキャンペーン情報をURLと同じタブのsessionStorageで引き継ぎます。Google PlayリンクにUTMとInstall Referrer用の`referrer`を付けます。サイトから解析イベントは送信しません。
 

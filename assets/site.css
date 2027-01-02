@@ -21,3 +21,67 @@ a:hover{text-decoration-thickness:2px}.button:hover{text-decoration:underline}.s
 @media(max-width:720px){.header-inner{height:auto;min-height:76px;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}.header-inner nav{gap:14px;font-size:12px}.header-inner nav .language-switch{font-size:12px;padding:8px}.hero h1{font-size:clamp(29px,7.4vw,39px)}html[lang=en] .hero h1{font-size:clamp(33px,8.5vw,43px)}.hero-art{transform:scale(.64);width:420px}.hero-description{font-size:15px}.spotlight h2{font-size:21px}.card-copy{font-size:14px}.card-line{font-size:14px}.app-card h3{font-size:22px}.filters button{font-size:12px;min-height:44px}.feature p{font-size:14px}.detail-art{display:none}.detail-hero-grid{flex-direction:column;gap:28px}.detail-hero h1{font-size:29px}.demo-art{align-self:center;width:100%}.demo-art video{width:220px}.howto li{font-size:14px}.howto h2{font-size:24px}.howto>div+div{margin-top:24px}.download-panel h2{font-size:22px}.screenshot-grid{gap:16px}.screenshot-grid figcaption{font-size:11px}.support p{font-size:15px}.policy-list a{min-height:48px}.support h1{font-size:30px}.footer-links{font-size:12px}.footer-inner p{font-size:12px}.notice,.listing-note{line-height:1.9}}
 @media(max-width:380px){.wrap{padding-left:17px;padding-right:17px}.header-inner .wordmark{font-size:22px}.header-inner nav{gap:10px}.screenshot-grid{grid-template-columns:minmax(0,280px)}.card-links{align-items:flex-start;flex-direction:column}.hero-art{transform:scale(.58);margin-bottom:-185px;margin-left:calc((100% - 244px)/2)}}
 @media(min-width:721px) and (max-width:1100px){.hero-art{transform:scale(.78);transform-origin:center left;width:420px;min-width:0;margin-left:0}.hero-copy{min-width:0}.hero{grid-template-columns:1.2fr .9fr}}
+
+/* 2027-01: compact discovery and earlier visual proof. Preserve brand and real assets. */
+.hero { min-height: 500px; padding-top: 36px; padding-bottom: 40px; }
+.hero .eyebrow { margin-bottom: 14px; }
+.hero h1 { line-height: 1.38; margin-bottom: 18px; }
+.hero-description { margin-bottom: 20px; }
+.apps-section { padding-top: 44px; padding-bottom: 55px; }
+.app-card .card-top { min-height: 0; align-items: center; gap: 14px; margin-bottom: 15px; }
+.card-top > div { min-width: 0; }
+.app-card .card-top .eyebrow { margin-bottom: 5px; }
+.app-card .card-top h3 { margin: 0; overflow-wrap: anywhere; }
+.app-card .app-icon { width: 76px; height: 76px; border-radius: 18px; flex: 0 0 76px; }
+.app-card .card-links { gap: 8px 14px; }
+.app-card .store-link { padding: 8px 14px; min-height: 44px; border-radius: 7px; background: var(--app); color: white; font-weight: 750; line-height: 1.45; }
+.app-card .store-link:focus-visible { outline-offset: 3px; }
+.detail-hero-grid { align-items: start; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap: 40px; }
+.detail-hero-grid .screenshots { margin: 0; }
+.detail-hero-grid .screenshots h2 { font-size: 23px; line-height: 1.4; }
+.detail-hero-grid .screenshot-grid { gap: 16px; margin-top: 15px; margin-bottom: 0; grid-template-columns: repeat(2,minmax(0,1fr)); align-items:start; }
+.detail-hero-grid .screenshots .notice { margin-top: 6px; }
+.detail-body > .screenshots { padding-top: 30px; border-top: 1px solid var(--line); }
+.detail-hero .back-link { margin-bottom: 25px; }
+@media(min-width:1200px){
+ .app-card:last-child:nth-child(odd) { display:flex; grid-column:auto; }
+ .app-card:last-child:nth-child(odd) .card-top { flex-direction:row; min-height:0; align-items:center; }
+ .app-card:last-child:nth-child(odd) .card-top .eyebrow { align-self:auto; }
+ .app-card:last-child:nth-child(odd) .app-icon { width:76px; height:76px; }
+}
+@media(max-width:720px){
+ .hero { min-height:0; padding-top:27px; padding-bottom:32px; }
+ .hero-art { display:none; }
+ .hero h1 { font-size:clamp(27px,7.3vw,37px); line-height:1.4; margin-bottom:16px; }
+ html[lang=en] .hero h1 { font-size:clamp(30px,8vw,39px); }
+ .hero-description { font-size:14px; line-height:1.8; margin-bottom:16px; }
+ .hero .micro { margin-top:10px; }
+ .apps-section { padding-top:30px; padding-bottom:38px; }
+ .section-heading { margin-bottom:17px; }
+ .section-heading > p { margin-top:10px; }
+ .filters { margin-bottom:20px; }
+ .app-card { padding:18px; }
+ .app-card .card-copy { margin-bottom:12px; }
+ .app-card .card-top { margin-bottom:12px; }
+ .app-card .card-top h3 { font-size:20px; line-height:1.45; }
+ .app-card .app-icon { width:68px; height:68px; flex-basis:68px; }
+ .card-links { padding-top:12px; }
+ .app-card .store-link { font-size:13px; text-align:center; justify-content:center; }
+ .detail-hero-grid { gap:24px; }
+ .detail-hero { padding-top:18px; padding-bottom:30px; }
+ .detail-hero .back-link { margin-bottom:18px; min-height:44px; display:inline-flex; align-items:center }
+ .detail-hero .app-identity { margin-bottom:10px; }
+ .detail-hero .app-name { line-height:1.4; }
+ .detail-hero .hero-description { margin-bottom:20px; }
+ .detail-hero .button.primary { width:100%; }
+ .detail-hero-grid .screenshots { width:100%; }
+ .detail-hero-grid .screenshot-grid { gap:10px; }
+ .detail-hero-grid .screenshots h2 { font-size:22px; }
+ .detail-body > .screenshots .screenshot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+ .detail-body > .section-heading { padding-top:30px; }
+}
+@media(max-width:380px){
+ .card-links { flex-direction:row; align-items:center; }
+ .app-card .store-link { flex-grow:1; }
+ .app-card .card-top h3 { font-size:19px; }
+}
